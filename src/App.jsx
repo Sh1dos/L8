@@ -12,9 +12,12 @@ import Lab4 from './pages/Lab4'
 import Lab5 from './pages/Lab5'
 import Lab6 from './pages/Lab6'
 import Lab7 from './pages/Lab7'
+import Lab8 from './pages/Lab8';
 
 import Home from './pages/Home'
 import About from './pages/About'
+import AdminUsers from './pages/AdminUsers'
+import AdminFeedbacks from './pages/AdminFeedbacks'
 
 function AppContent() {
   const { isDark } = useTheme()
@@ -29,18 +32,15 @@ function AppContent() {
           <Route path="/lab2" element={<Lab2 />} />
           <Route path="/lab3" element={<Lab3 />} />
           <Route path="/lab4" element={<Lab4 />} />
-          <Route path="/lab5" element={
-            <Lab5 
-              isLoggedIn={isLoggedIn}  
-              user={user} 
-              onLogin={login} 
-            />
-          } />
+          <Route path="/lab5" element={<Lab5 isLoggedIn={isLoggedIn} user={user} onLogin={login}/>} />
           <Route path="/lab6" element={<Lab6 />} />
           <Route path="/lab7" element={<Lab7 />} />
+          <Route path="/lab8" element={<Lab8 />} />
 
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/feedbacks" element={<AdminFeedbacks />} />
         </Routes>
       </div>
       <Footer user={user} onLogout={logout} />

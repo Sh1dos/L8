@@ -23,7 +23,7 @@ const Header = ({ user, onLogout }) => {
   const location = useLocation();
   const { isDark, toggleTheme } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const isMobile = useMediaQuery('(max-width: 768px)'); // ← ВОЗВРАЩАЕМ
+  const isMobile = useMediaQuery('(max-width: 768px)'); 
 
   const menuItems = [
     { path: '/', label: 'Главная' },
@@ -33,7 +33,8 @@ const Header = ({ user, onLogout }) => {
     { path: '/lab4', label: 'Лаб 4' },
     { path: '/lab5', label: 'Лаб 5' },
     { path: '/lab6', label: 'Лаб 6' },
-    { path: '/lab7', label: 'Лаб 7' }
+    { path: '/lab7', label: 'Лаб 7' },
+    { path: '/lab8', label: 'Лаб 8' } 
   ];
 
   const toggleDrawer = (open) => () => {

@@ -10,21 +10,30 @@ const useLoginState = () => {
     
     if (savedLoginState === 'true' && savedUser) {
       setIsLoggedIn(true);
-      setUser(JSON.parse(savedUser));
+      const parsedUser = JSON.parse(savedUser);
+      setUser({
+        ...parsedUser,
+        role: parsedUser.role || 'user'
+      });
     }
   }, []);
 
   const login = (userData) => {
+    const userWithRole = {
+      ...userData,
+      role: userData.role || 'user' 
+    };
     setIsLoggedIn(true);
-    setUser(userData);
+    setUser(userWithRole);
     localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('user', JSON.stringify(userData));
+    localStorage.setItem('user', JSON.stringify(userWithRole));
   };
 
   const logout = () => {
     setIsLoggedIn(false);
     setUser(null);
     localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('user');
   };
 
   return {

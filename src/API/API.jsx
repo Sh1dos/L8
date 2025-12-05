@@ -59,5 +59,24 @@ export const api = {
       body: JSON.stringify(userData)
     });
     return await response.json();
-  }
+  },
+
+  async getUsers(token) {
+    const response = await fetch(`${API_URL}/users`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    return await response.json();
+  },
+
+  async toggleBlockUser(id, token) {
+  const response = await fetch(`${API_URL}/users/${id}/block`, {
+    method: 'PATCH',
+    headers: {
+      'Authorization': `Bearer ${token}`
+    }
+  });
+  return await response.json();
+}
 };

@@ -16,7 +16,9 @@ let users = [
     id: 1,
     email: 'admin@test.com',
     password: bcrypt.hashSync('Admin', 10),
-    username: 'Admin'
+    username: 'Admin',
+    role: 'admin',
+    isActive: true
   }
 ];
 
@@ -43,6 +45,11 @@ app.post('/api/login', (req, res) => {
   const user = users.find(u => u.email === email);
   if (!user) return res.status(400).json({ error: 'Пользователь не найден' });
   
+  // ПРОВЕРКА НА БЛОКИРОВКУ
+  if (user.isActive === false) {
+    return res.status(403).json({ error: 'Пользователь заблокирован' });
+  }
+  
   const validPassword = bcrypt.compareSync(password, user.password);
   if (!validPassword) return res.status(400).json({ error: 'Неверный пароль' });
   
@@ -57,7 +64,8 @@ app.post('/api/login', (req, res) => {
     user: {
       id: user.id,
       email: user.email,
-      username: user.username
+      username: user.username,
+      role: user.role
     }
   });
 });
@@ -74,7 +82,9 @@ app.post('/api/register', (req, res) => {
     id: users.length + 1,
     email,
     password: bcrypt.hashSync(password, 10),
-    username
+    username,
+    role: 'user',
+    isActive: true
   };
   
   users.push(newUser);
@@ -101,14 +111,13 @@ app.get('/api/feedbacks', (req, res) => {
 });
 
 app.post('/api/feedbacks', authenticateToken, (req, res) => {
-  const { name, message, rating } = req.body;
+  const { name, message} = req.body;
   
   const newFeedback = {
     id: feedbacks.length + 1,
     userId: req.user.id,
     name: name || req.user.username,
     message,
-    rating: rating || 5,
     date: new Date().toISOString().split('T')[0]
   };
   
@@ -151,6 +160,17 @@ app.put('/api/users/:id', authenticateToken, (req, res) => {
   res.json(users[userIndex]);
 });
 
+app.get('/api/users', authenticateToken, (req, res) => {
+  const requestingUser = users.find(u => u.id === req.user.id);
+  
+  if (!requestingUser || requestingUser.role !== 'admin') {
+    return res.status(403).json({ error: 'Требуются права администратора' });
+  }
+  
+  const usersWithoutPasswords = users.map(({ password, ...user }) => user);
+  res.json(usersWithoutPasswords);
+});
+
 app.get('/api/users/:id', authenticateToken, (req, res) => {
   const userId = parseInt(req.params.id);
   const user = users.find(u => u.id === userId);
@@ -167,4 +187,29 @@ app.listen(PORT, () => {
 
 app.get('/', (req, res) => {
   res.send('Сервер работает.');
+});
+
+app.patch('/api/users/:id/block', authenticateToken, (req, res) => {
+  const requestingUser = users.find(u => u.id === req.user.id);
+  if (!requestingUser || requestingUser.role !== 'admin') {
+    return res.status(403).json({ error: 'Требуются права администратора' });
+  }
+
+  const userId = parseInt(req.params.id);
+  const userIndex = users.findIndex(u => u.id === userId);
+  
+  if (userIndex === -1) return res.status(404).json({ error: 'Пользователь не найден' });
+  
+  // Нельзя блокировать себя
+  if (userId === req.user.id) {
+    return res.status(400).json({ error: 'Нельзя заблокировать себя' });
+  }
+  
+  users[userIndex].isActive = !users[userIndex].isActive;
+  
+  res.json({
+    success: true,
+    user: users[userIndex],
+    message: users[userIndex].isActive ? 'Пользователь разблокирован' : 'Пользователь заблокирован'
+  });
 });

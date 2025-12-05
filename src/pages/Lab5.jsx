@@ -83,6 +83,7 @@ const Lab5 = ({ isLoggedIn, user, onLogin }) => {
               <FeedbackList 
                 feedbacks={feedbacks} 
                 onDeleteFeedback={handleDeleteFeedback} 
+                currentUser={user} // ← ДОБАВЬ
               />
             </div>
           </div>

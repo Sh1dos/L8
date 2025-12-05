@@ -24,7 +24,6 @@ const FeedbackForm = ({ onAddFeedback, currentUser }) => {
       const token = localStorage.getItem('token');
       const feedbackWithMeta = {
         ...data,
-        rating: 5,
         date: new Date().toLocaleDateString()
       };
       
